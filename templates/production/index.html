@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Production Calendar{% endblock %}
+
+{% block content %}
+<div class="container-fluid content-wrapper">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2 mb-0">
+                <i class="bi bi-calendar-event"></i> Production Calendar
+            </h1>
+            <p class="text-muted">View and manage production schedules</p>
+        </div>
+        <div class="col-auto">
+            {% if current_user.has_role('admin', 'manager') %}
+            <a href="{{ url_for('production.add_schedule') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Schedule Production
+            </a>
+            <a href="{{ url_for('production.schedule') }}" class="btn btn-outline-primary">
+                <i class="bi bi-list"></i> List View
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Calendar Legend -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-3">
+                <div><span class="badge" style="background-color: #6c757d;">Scheduled</span></div>
+                <div><span class="badge" style="background-color: #ffc107;">In Progress</span></div>
+                <div><span class="badge" style="background-color: #17a2b8;">Quality Check</span></div>
+                <div><span class="badge" style="background-color: #28a745;">Completed</span></div>
+                <div><span class="badge" style="background-color: #dc3545;">Cancelled</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FullCalendar -->
+    <div class="card">
+        <div class="card-body">
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const calendarEl = document.getElementById('calendar');
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+            },
+            events: '{{ url_for("production.calendar_events") }}',
+            eventClick: function(info) {
+                if (info.event.id) {
+                    window.location.href = '{{ url_for("production.edit_schedule", id=0) }}'.replace('0', info.event.id);
+                }
+            },
+            eventTimeFormat: {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}

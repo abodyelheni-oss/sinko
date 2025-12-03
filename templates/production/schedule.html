@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Production Schedule{% endblock %}
+
+{% block content %}
+<div class="container-fluid content-wrapper">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2 mb-0">
+                <i class="bi bi-list-check"></i> Production Schedule
+            </h1>
+            <p class="text-muted">Manage production batches</p>
+        </div>
+        <div class="col-auto">
+            {% if current_user.has_role('admin', 'manager') %}
+            <a href="{{ url_for('production.add_schedule') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Schedule Production
+            </a>
+            <a href="{{ url_for('production.index') }}" class="btn btn-outline-primary">
+                <i class="bi bi-calendar"></i> Calendar View
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-6">
+                    <select class="form-select" name="status">
+                        <option value="">All Statuses</option>
+                        {% for s in statuses %}
+                        <option value="{{ s }}" {% if s == selected_status %}selected{% endif %}>{{ s|title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Schedule Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if schedules.items %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Batch Number</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Scheduled Date</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Assigned To</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules.items %}
+                        <tr>
+                            <td><strong>{{ schedule.batch_number }}</strong></td>
+                            <td>{{ schedule.product.name }}</td>
+                            <td>{{ schedule.quantity }} units</td>
+                            <td>{{ schedule.scheduled_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'secondary' if schedule.status == 'scheduled' else 'warning' if schedule.status == 'in_progress' else 'info' if schedule.status == 'quality_check' else 'success' if schedule.status == 'completed' else 'danger' }}">
+                                    {{ schedule.status|replace('_', ' ')|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'danger' if schedule.priority == 'urgent' else 'warning' if schedule.priority == 'high' else 'secondary' }}">
+                                    {{ schedule.priority|title }}
+                                </span>
+                            </td>
+                            <td>{{ schedule.assigned_employee.full_name if schedule.assigned_employee else '-' }}</td>
+                            <td>
+                                {% if current_user.has_role('admin', 'manager') %}
+                                <a href="{{ url_for('production.edit_schedule', id=schedule.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('production.delete_schedule', id=schedule.id) }}" class="d-inline" onsubmit="return confirm('Delete this schedule?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if schedules.pages > 1 %}
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if schedules.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('production.schedule', page=schedules.prev_num) }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in schedules.iter_pages() %}
+                        {% if page_num %}
+                            <li class="page-item {{ 'active' if page_num == schedules.page else '' }}">
+                                <a class="page-link" href="{{ url_for('production.schedule', page=page_num) }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if schedules.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('production.schedule', page=schedules.next_num) }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                <p class="text-muted mt-3">No production schedules found</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Raw Materials - Inventory{% endblock %}
+
+{% block content %}
+<div class="container-fluid content-wrapper">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2 mb-0">
+                <i class="bi bi-flask"></i> Raw Materials Inventory
+            </h1>
+            <p class="text-muted">Manage oils, surfactants, fragrances, and packaging</p>
+        </div>
+        <div class="col-auto">
+            {% if current_user.has_role('admin', 'manager') %}
+            <a href="{{ url_for('inventory.add_raw_material') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Raw Material
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="search" placeholder="Search materials..." value="{{ search }}">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="category">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat|title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="low_stock">
+                        <option value="">All Stock Levels</option>
+                        <option value="1" {% if request.args.get('low_stock') %}selected{% endif %}>Low Stock Only</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Materials Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if materials.items %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th>Unit Price</th>
+                            <th>Stock Value</th>
+                            <th>Supplier</th>
+                            <th>Location</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for material in materials.items %}
+                        <tr>
+                            <td>
+                                {{ material.name }}
+                                {% if material.is_low_stock %}
+                                <span class="low-stock-indicator" title="Low Stock"></span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-info">{{ material.category }}</span></td>
+                            <td>
+                                <span class="badge bg-{{ 'danger' if material.is_low_stock else 'success' }}">
+                                    {{ material.quantity }}
+                                </span>
+                            </td>
+                            <td>{{ material.unit }}</td>
+                            <td>${{ '%.2f'|format(material.unit_price) }}</td>
+                            <td>${{ '%.2f'|format(material.stock_value) }}</td>
+                            <td>{{ material.supplier.name if material.supplier else '-' }}</td>
+                            <td>{{ material.location or '-' }}</td>
+                            <td>
+                                {% if current_user.has_role('admin', 'manager') %}
+                                <a href="{{ url_for('inventory.edit_raw_material', id=material.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('inventory.delete_raw_material', id=material.id) }}" class="d-inline" onsubmit="return confirm('Delete this material?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if materials.pages > 1 %}
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if materials.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('inventory.raw_materials', page=materials.prev_num) }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in materials.iter_pages() %}
+                        {% if page_num %}
+                            <li class="page-item {{ 'active' if page_num == materials.page else '' }}">
+                                <a class="page-link" href="{{ url_for('inventory.raw_materials', page=page_num) }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if materials.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('inventory.raw_materials', page=materials.next_num) }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-flask fs-1 text-muted"></i>
+                <p class="text-muted mt-3">No raw materials found</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

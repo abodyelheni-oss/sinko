@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Add Product - Inventory{% endblock %}
+
+{% block content %}
+<div class="container-fluid content-wrapper">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2 mb-0">
+                <i class="bi bi-plus-circle"></i> Add New Product
+            </h1>
+            <p class="text-muted">Add a new finished product to inventory</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Product Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="name_ar" class="form-label">Product Name (Arabic)</label>
+                                <input type="text" class="form-control" id="name_ar" name="name_ar">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="sku" class="form-label">SKU *</label>
+                                <input type="text" class="form-control" id="sku" name="sku" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="barcode" class="form-label">Barcode</label>
+                                <input type="text" class="form-control" id="barcode" name="barcode">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="variant" class="form-label">Variant</label>
+                                <input type="text" class="form-control" id="variant" name="variant" placeholder="e.g., Lavender, Lemon">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="size" class="form-label">Size</label>
+                                <input type="text" class="form-control" id="size" name="size" placeholder="e.g., 250ml, 500ml, 1L">
+                            </div>
+                            
+                            <div class="col-12">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="quantity" class="form-label">Initial Quantity</label>
+                                <input type="number" class="form-control" id="quantity" name="quantity" value="0" min="0">
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="minimum_stock" class="form-label">Minimum Stock Level</label>
+                                <input type="number" class="form-control" id="minimum_stock" name="minimum_stock" value="10" min="0">
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="unit_price" class="form-label">Unit Price ($) *</label>
+                                <input type="number" step="0.01" class="form-control" id="unit_price" name="unit_price" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="production_cost" class="form-label">Production Cost ($)</label>
+                                <input type="number" step="0.01" class="form-control" id="production_cost" name="production_cost" value="0">
+                            </div>
+                            
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> Add Product
+                                </button>
+                                <a href="{{ url_for('inventory.products') }}" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check text-success"></i> Use unique SKU codes</li>
+                        <li class="mb-2"><i class="bi bi-check text-success"></i> Set realistic minimum stock levels</li>
+                        <li class="mb-2"><i class="bi bi-check text-success"></i> Include variant details (scent, size)</li>
+                        <li class="mb-2"><i class="bi bi-check text-success"></i> Keep descriptions clear and concise</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

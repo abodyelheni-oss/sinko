@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Employees{% endblock %}
+
+{% block content %}
+<div class="container-fluid content-wrapper">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2 mb-0">
+                <i class="bi bi-people-fill"></i> Employees
+            </h1>
+            <p class="text-muted">Manage employee records</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('employees.attendance') }}" class="btn btn-outline-primary">
+                <i class="bi bi-calendar-check"></i> Attendance
+            </a>
+            <a href="{{ url_for('employees.add_employee') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Employee
+            </a>
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-5">
+                    <select class="form-select" name="department">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept }}" {% if dept == selected_department %}selected{% endif %}>{{ dept|replace('_', ' ')|title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="status">
+                        <option value="">All Statuses</option>
+                        {% for s in statuses %}
+                        <option value="{{ s }}" {% if s == selected_status %}selected{% endif %}>{{ s|replace('_', ' ')|title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Employees Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if employees.items %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in employees.items %}
+                        <tr>
+                            <td><strong>{{ employee.employee_id }}</strong></td>
+                            <td>{{ employee.full_name }}</td>
+                            <td><span class="badge bg-info">{{ employee.department|replace('_', ' ')|title }}</span></td>
+                            <td>{{ employee.position }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if employee.employment_status == 'active' else 'warning' if employee.employment_status == 'on_leave' else 'secondary' }}">
+                                    {{ employee.employment_status|replace('_', ' ')|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('employees.view_employee', id=employee.id) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('employees.edit_employee', id=employee.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if employees.pages > 1 %}
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if employees.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('employees.index', page=employees.prev_num) }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in employees.iter_pages() %}
+                        {% if page_num %}
+                            <li class="page-item {{ 'active' if page_num == employees.page else '' }}">
+                                <a class="page-link" href="{{ url_for('employees.index', page=page_num) }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if employees.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('employees.index', page=employees.next_num) }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people fs-1 text-muted"></i>
+                <p class="text-muted mt-3">No employees found</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

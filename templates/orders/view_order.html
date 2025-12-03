@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid content-wrapper">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2 mb-0">
+                <i class="bi bi-file-text"></i> Order {{ order.order_number }}
+            </h1>
+            <p class="text-muted">Order details and status</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('orders.generate_invoice', id=order.id) }}" class="btn btn-success" target="_blank">
+                <i class="bi bi-file-pdf"></i> Download Invoice
+            </a>
+            {% if current_user.has_role('admin', 'manager') %}
+            <a href="{{ url_for('orders.edit_order', id=order.id) }}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> Edit Order
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Customer Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Customer Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Customer:</dt>
+                        <dd class="col-sm-9">{{ order.customer_name }}</dd>
+                        
+                        {% if order.customer_email %}
+                        <dt class="col-sm-3">Email:</dt>
+                        <dd class="col-sm-9">{{ order.customer_email }}</dd>
+                        {% endif %}
+                        
+                        {% if order.customer_phone %}
+                        <dt class="col-sm-3">Phone:</dt>
+                        <dd class="col-sm-9">{{ order.customer_phone }}</dd>
+                        {% endif %}
+                        
+                        {% if order.customer_address %}
+                        <dt class="col-sm-3">Address:</dt>
+                        <dd class="col-sm-9">{{ order.customer_address }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Items</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th class="text-end">Unit Price</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td class="text-end">{{ item.quantity }}</td>
+                                    <td class="text-end">${{ '%.2f'|format(item.unit_price) }}</td>
+                                    <td class="text-end">${{ '%.2f'|format(item.total) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                                    <td class="text-end"><strong>${{ '%.2f'|format(order.subtotal) }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                    <td class="text-end"><strong class="text-primary fs-5">${{ '%.2f'|format(order.total) }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end">Paid:</td>
+                                    <td class="text-end text-success">${{ '%.2f'|format(order.paid_amount) }}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Balance Due:</strong></td>
+                                    <td class="text-end"><strong class="text-danger">${{ '%.2f'|format(order.balance_due) }}</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Order Status -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Status</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-6">Order Date:</dt>
+                        <dd class="col-sm-6">{{ order.order_date.strftime('%Y-%m-%d') }}</dd>
+                        
+                        <dt class="col-sm-6">Status:</dt>
+                        <dd class="col-sm-6">
+                            <span class="badge bg-{{ 'warning' if order.status == 'pending' else 'info' if order.status == 'confirmed' else 'primary' if order.status == 'in_production' else 'secondary' if order.status == 'shipped' else 'success' if order.status == 'delivered' else 'danger' }}">
+                                {{ order.status|replace('_', ' ')|title }}
+                            </span>
+                        </dd>
+                        
+                        <dt class="col-sm-6">Payment:</dt>
+                        <dd class="col-sm-6">
+                            <span class="badge bg-{{ 'danger' if order.payment_status == 'unpaid' else 'warning' if order.payment_status == 'partial' else 'success' }}">
+                                {{ order.payment_status|title }}
+                            </span>
+                        </dd>
+                        
+                        {% if order.payment_method %}
+                        <dt class="col-sm-6">Payment Method:</dt>
+                        <dd class="col-sm-6">{{ order.payment_method|replace('_', ' ')|title }}</dd>
+                        {% endif %}
+                        
+                        {% if order.delivery_date %}
+                        <dt class="col-sm-6">Delivery Date:</dt>
+                        <dd class="col-sm-6">{{ order.delivery_date.strftime('%Y-%m-%d') }}</dd>
+                        {% endif %}
+                        
+                        {% if order.shipped_date %}
+                        <dt class="col-sm-6">Shipped:</dt>
+                        <dd class="col-sm-6">{{ order.shipped_date.strftime('%Y-%m-%d') }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+            
+            <!-- Notes -->
+            {% if order.notes %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Notes</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ order.notes }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

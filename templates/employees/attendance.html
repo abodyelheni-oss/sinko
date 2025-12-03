@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+<div class="container-fluid content-wrapper">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2 mb-0">
+                <i class="bi bi-calendar-check"></i> Employee Attendance
+            </h1>
+            <p class="text-muted">Track employee attendance and working hours</p>
+        </div>
+        <div class="col-auto">
+            {% if current_user.employee %}
+            <form method="POST" action="{{ url_for('employees.clock_in') }}" class="d-inline">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-clock"></i> Clock In
+                </button>
+            </form>
+            <form method="POST" action="{{ url_for('employees.clock_out') }}" class="d-inline">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-clock-history"></i> Clock Out
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Date Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="date" class="form-label">Select Date</label>
+                    <input type="date" class="form-control" id="date" name="date" value="{{ selected_date }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> View
+                    </button>
+                </div>
+                <div class="col-md-6 text-end">
+                    <a href="{{ url_for('employees.attendance', date=today) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-calendar-day"></i> Today
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Attendance Records -->
+    <div class="card">
+        <div class="card-body">
+            {% if attendance_records.items %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Department</th>
+                            <th>Clock In</th>
+                            <th>Clock Out</th>
+                            <th>Total Hours</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in attendance_records.items %}
+                        <tr>
+                            <td>{{ record.employee.full_name }}</td>
+                            <td>{{ record.employee.department|replace('_', ' ')|title }}</td>
+                            <td>{{ record.clock_in.strftime('%H:%M') if record.clock_in else '-' }}</td>
+                            <td>{{ record.clock_out.strftime('%H:%M') if record.clock_out else '-' }}</td>
+                            <td>{{ '%.2f'|format(record.total_hours) }} hrs</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if record.status == 'present' else 'warning' if record.status == 'late' else 'danger' }}">
+                                    {{ record.status|title }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                <p class="text-muted mt-3">No attendance records for this date</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
